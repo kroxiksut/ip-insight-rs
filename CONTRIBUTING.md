@@ -1,0 +1,42 @@
+# Contributing
+
+Thank you for helping improve ip-insight-rs. The project is in early development, so its public API and supported providers may change.
+
+## Suggesting a provider
+
+Before adding an adapter, check [PROVIDERS.md](PROVIDERS.md) and describe the provider with links to its official documentation and terms. Include:
+
+- The API or web page URL, supported lookup method, available fields, and whether it accepts a specified IPv4 or IPv6 address.
+- Authentication requirements, free and paid limits, applicable use restrictions, and known regional availability supported by evidence.
+- Data licensing, attribution requirements, and any restrictions on storing or redistributing results.
+- For HTML extraction, evidence that automated access is permitted and any relevant rate limits. Do not rely on bypassing CAPTCHA or other access controls.
+
+Provider terms, field availability, and network accessibility can change. Mark unknown facts as unverified, and distinguish an observation from a guarantee across a whole country. Update the provider list with the adapter.
+
+## Implementing an adapter
+
+Keep the library independent of any particular application. Provider selection and network requests must be initiated by the consuming application, which may supply its own transport. Do not change system routes or make background requests.
+
+Use HTTPS when the provider supports it. Bound request time and response size, treat responses as untrusted, and report errors, missing fields, and ambiguous values without inventing data. Identify the source of a result and remember that IP geolocation is an estimate. Keep credentials and personal IP addresses out of code, fixtures, logs, and pull requests.
+
+## Tests and checks
+
+Use sanitized, representative response fixtures and test parsers without requiring a live external service. Cover successful responses as well as malformed, incomplete, and unexpected data, including provider errors. Respect provider terms and rate limits when making any separately initiated live checks.
+
+With Rust, rustfmt, and Clippy installed, run the following from the project root and report any checks you could not run:
+
+```sh
+cargo fmt --check
+cargo clippy --all-targets --all-features -- -D warnings
+cargo test --all-features
+```
+
+The supported minimum Rust version and CI platform matrix have not yet been established. If a change affects platform-specific behavior, describe the platforms on which it was checked.
+
+## Pull requests
+
+Explain the problem and the change, link relevant provider documentation and terms, and list the checks performed. Include any outstanding limitations or unverified assumptions. Keep provider catalogue entries and user-facing documentation in step with the implementation.
+
+## Licensing
+
+Unless explicitly stated otherwise, contributions to this project are licensed under both the [MIT License](LICENSE-MIT) and the [Apache License, Version 2.0](LICENSE-APACHE), at the recipient's option. Third-party provider data and services have separate licences and terms; a code contribution does not grant rights to them.
