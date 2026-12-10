@@ -1,0 +1,81 @@
+[package]
+name = "ip-insight-rs-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+ip-insight-rs = { path = "..", features = ["twoip-io", "ipwhois-io", "ipapi-co", "offline-mmdb", "ip-api-com", "ipgeolocation-io", "dadata"] }
+
+[[bin]]
+name = "ip2location_response"
+path = "fuzz_targets/ip2location_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ipinfo_lite_response"
+path = "fuzz_targets/ipinfo_lite_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "twoip_ua_response"
+path = "fuzz_targets/twoip_ua_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "twoip_io_response"
+path = "fuzz_targets/twoip_io_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "ipwhois_io_response"
+path = "fuzz_targets/ipwhois_io_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "ipapi_co_response"
+path = "fuzz_targets/ipapi_co_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "dbip_city_database"
+path = "fuzz_targets/dbip_city_database.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "ipinfo_lite_database"
+path = "fuzz_targets/ipinfo_lite_database.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "ip_api_com_response"
+path = "fuzz_targets/ip_api_com_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "ipgeolocation_io_response"
+path = "fuzz_targets/ipgeolocation_io_response.rs"
+test = false
+doc = false
+bench = false
+[[bin]]
+name = "dadata_response"
+path = "fuzz_targets/dadata_response.rs"
+test = false
+doc = false
+bench = false
+[workspace]

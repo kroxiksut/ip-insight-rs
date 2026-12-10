@@ -5,28 +5,51 @@
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
 ![Status: Early development](https://img.shields.io/badge/status-early%20development-yellow)
 
-A Rust library for looking up information associated with an IP address using a catalogue of API and HTML providers.
+A Rust library that looks up information about an IP address using an explicitly selected online provider or a caller-supplied local database. Results share one Rust structure, with optional fields for data the source does not provide.
 
-## Status
+The crate is in early development. Its API and supported sources may change before release. It does not choose providers, send requests, discover the caller's public IP or update databases automatically.
 
-This project is in early development. The provider catalogue and lookup API are not implemented yet; no release or compatibility guarantees are available.
+## Quick start
 
-## Planned scope
+For a local checkout, add the dependency using the actual path:
 
-- Support providers with structured APIs and providers whose HTML pages expose relevant information.
-- Return available fields, such as country, region and time zone, alongside provider information and an explicit indication when a field is unavailable.
-- Make provider choice and network requests explicit. Treat provider responses as untrusted and limit request time and response size.
-- Accept community contributions for additional providers with documentation and tests.
+~~~toml
+[dependencies]
+ip-insight-rs = { path = "../ip-insight-rs", features = ["http"] }
+~~~
 
-IP geolocation is an estimate, not proof of a person's location. A provider may observe the address used to contact it and any IP address submitted in a query. Provider data, availability, licences and terms of use must be evaluated separately.
+This performs one explicit HTTPS lookup using the built-in synchronous transport and the keyless IP2Location.io adapter:
 
-## Contributing
+~~~rust
+use ip_insight_rs::ip2location::{lookup, UreqTransport};
+use std::net::IpAddr;
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development checks and provider contribution guidelines. The [provider candidates list](PROVIDERS.md) records research and links to external terms.
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let ip: IpAddr = "8.8.8.8".parse()?;
+    let result = lookup(&UreqTransport::default(), ip)?;
+    println!("Provider: {}", result.source.provider);
+    if let Some(country) = &result.location.country {
+        println!("Country code: {:?}", country.code);
+    }
+    Ok(())
+}
+~~~
+
+Before making requests, review the provider's terms, quotas and attribution requirements. A provider receives the queried IP and the source address of the connection. IP geolocation is approximate.
+
+## Documentation
+
+- [Getting started](docs/getting-started.md): features, a first lookup and examples.
+- [Provider guide](docs/providers.md): implemented adapters, authentication, limitations and provider terms.
+- [Integration guide](docs/integration.md): the common interface, credentials, errors and custom transports.
+- [Local databases](docs/local-databases.md): supplying an existing MMDB snapshot.
+- [Response contract](RESPONSE_CONTRACT.md): normalized fields and their semantics.
+- [Provider catalogue](PROVIDERS.md): candidates and regional-availability observations.
+- [Field mapping](PROVIDER_FIELD_MAPPING.md): detailed provider-to-contract mappings and research.
+- [Contributing](CONTRIBUTING.md): development, checks and provider contributions.
+
+Generate the API reference with `cargo doc --all-features --no-deps`. Runnable examples are in [examples/](examples/); examples that contact a service do so only when run explicitly.
 
 ## License
 
-Licensed under either of the following, at your option:
-
-- [MIT License](LICENSE-MIT)
-- [Apache License, Version 2.0](LICENSE-APACHE)
+Licensed under either the [MIT License](LICENSE-MIT) or [Apache License 2.0](LICENSE-APACHE), at your option. Provider terms and data licences are separate.

@@ -11,7 +11,7 @@ Before adding an adapter, check [PROVIDERS.md](PROVIDERS.md) and describe the pr
 - Data licensing, attribution requirements, and any restrictions on storing or redistributing results.
 - For HTML extraction, evidence that automated access is permitted and any relevant rate limits. Do not rely on bypassing CAPTCHA or other access controls.
 
-Provider terms, field availability, and network accessibility can change. Mark unknown facts as unverified, and distinguish an observation from a guarantee across a whole country. Update the provider list with the adapter.
+Provider terms, field availability, and network accessibility can change. Mark unknown facts as unverified, and distinguish an observation from a guarantee across a whole country. Update the provider list with the adapter. Update the [provider guide](docs/providers.md), [field mapping](PROVIDER_FIELD_MAPPING.md), response contract and runnable examples when their behavior changes; keep examples synthetic unless they explicitly identify a live request.
 
 ## Implementing an adapter
 
@@ -29,6 +29,8 @@ With Rust, rustfmt, and Clippy installed, run the following from the project roo
 cargo fmt --check
 cargo clippy --all-targets --all-features -- -D warnings
 cargo test --all-features
+cargo check --examples --all-features
+cargo doc --all-features --no-deps
 ```
 
 The supported minimum Rust version and CI platform matrix have not yet been established. If a change affects platform-specific behavior, describe the platforms on which it was checked.

@@ -11,10 +11,21 @@ categories = ["network-programming"]
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+jiff-tzdb = { version = "1", optional = true }
 ureq = { version = "3", optional = true }
 scraper = { version = "0.29", optional = true }
+maxminddb = { version = "0.33", optional = true, default-features = false }
 
 [features]
 default = []
 http = ["dep:ureq"]
 html = ["dep:scraper"]
+twoip-io = ["dep:jiff-tzdb"]
+ipwhois-io = ["dep:jiff-tzdb"]
+ipapi-co = ["dep:jiff-tzdb"]
+ip-api-com = ["dep:jiff-tzdb"]
+ipgeolocation-io = ["dep:jiff-tzdb"]
+dadata = []
+dbip-city = ["dep:maxminddb"]
+ipinfo-lite-mmdb = ["dep:maxminddb"]
+offline-mmdb = ["dbip-city", "ipinfo-lite-mmdb"]
