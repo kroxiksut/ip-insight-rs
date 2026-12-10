@@ -33,7 +33,7 @@ cargo check --examples --all-features
 cargo doc --all-features --no-deps
 ```
 
-The supported minimum Rust version and CI platform matrix have not yet been established. If a change affects platform-specific behavior, describe the platforms on which it was checked.
+GitHub Actions runs tests with no optional features and with all features on Linux, Windows and macOS using stable Rust. It also checks examples on each OS, and formatting, Clippy and Rustdoc on Linux. Tests use synthetic responses and do not require provider credentials; the workflow does not run live provider lookups. The minimum supported Rust version is not yet established. If a change affects platform-specific behavior, describe the platforms on which it was checked.
 
 ## Pull requests
 

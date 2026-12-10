@@ -4,6 +4,7 @@
 ![Rust edition: 2021](https://img.shields.io/badge/rust%20edition-2021-orange)
 ![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue)
 ![Status: Early development](https://img.shields.io/badge/status-early%20development-yellow)
+[![CI](https://github.com/kroxiksut/ip-insight-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/kroxiksut/ip-insight-rs/actions/workflows/ci.yml)
 
 A Rust library that looks up information about an IP address using an explicitly selected online provider or a caller-supplied local database. Results share one Rust structure, with optional fields for data the source does not provide.
 
