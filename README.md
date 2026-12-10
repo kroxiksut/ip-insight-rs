@@ -8,16 +8,18 @@
 
 A Rust library that looks up information about an IP address using an explicitly selected online provider or a caller-supplied local database. Results share one Rust structure, with optional fields for data the source does not provide.
 
-The crate is in early development. Its API and supported sources may change before release. It does not choose providers, send requests, discover the caller's public IP or update databases automatically.
+The crate is in early development. Its API and supported sources may change. It does not choose providers, send requests, discover the caller's public IP or update databases automatically.
 
 ## Quick start
 
-For a local checkout, add the dependency using the actual path:
+To use the published 0.1 release, add the dependency:
 
 ~~~toml
 [dependencies]
-ip-insight-rs = { path = "../ip-insight-rs", features = ["http"] }
+ip-insight-rs = { version = "0.1", features = ["http"] }
 ~~~
+
+For a local checkout, see the [getting started guide](docs/getting-started.md).
 
 This performs one explicit HTTPS lookup using the built-in synchronous transport and the keyless IP2Location.io adapter:
 

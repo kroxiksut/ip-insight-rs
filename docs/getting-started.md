@@ -1,11 +1,20 @@
 # Getting started
 
-This guide uses a local checkout because no release or minimum supported Rust version is established yet. Replace the path with the actual location of your checkout:
+To use the published 0.1 release, add the dependency:
+
+~~~toml
+[dependencies]
+ip-insight-rs = { version = "0.1", features = ["http"] }
+~~~
+
+For a local checkout, use its actual path instead:
 
 ~~~toml
 [dependencies]
 ip-insight-rs = { path = "../ip-insight-rs", features = ["http"] }
 ~~~
+
+A minimum supported Rust version has not yet been established.
 
 Cargo imports the package as `ip_insight_rs`. Default features are empty; `http` enables the built-in blocking HTTPS transport. The crate and `UreqTransport::default()` do not make a lookup until the application calls a provider.
 

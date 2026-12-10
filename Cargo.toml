@@ -2,11 +2,16 @@
 name = "ip-insight-rs"
 version = "0.1.0"
 edition = "2021"
-description = "IP address information from API and HTML providers"
+description = "IP address information from online providers and local databases"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
+repository = "https://github.com/kroxiksut/ip-insight-rs"
+exclude = ["/task_ru.md"]
 keywords = ["ip", "geolocation", "network"]
 categories = ["network-programming"]
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
