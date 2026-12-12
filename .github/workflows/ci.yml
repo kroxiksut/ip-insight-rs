@@ -35,6 +35,27 @@ jobs:
       - name: Check all examples
         run: cargo check --examples --all-features
 
+  msrv:
+    name: MSRV (${{ matrix.os }}, ${{ matrix.features }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        features: ["--no-default-features", "--all-features"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust 1.88.0
+        uses: dtolnay/rust-toolchain@1.88.0
+
+      - name: Test with a fresh dependency resolution
+        run: cargo test ${{ matrix.features }}
+
   quality:
     name: Formatting, Clippy and Rustdoc
     runs-on: ubuntu-latest

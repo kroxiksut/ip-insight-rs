@@ -8,7 +8,7 @@
 
 A Rust library that looks up information about an IP address using an explicitly selected online provider or a caller-supplied local database. Results share one Rust structure, with optional fields for data the source does not provide.
 
-The crate is in early development. Its API and supported sources may change. It does not choose providers, send requests, discover the caller's public IP or update databases automatically.
+The crate is in early development. Its API and supported sources may change. The development version targets Rust 1.88 with all features; dependency requirements and MSRV checks are described in the [contribution guide](CONTRIBUTING.md). It does not choose providers, send requests, discover the caller's public IP or update databases automatically.
 
 ## Quick start
 
@@ -51,7 +51,7 @@ Before making requests, review the provider's terms, quotas and attribution requ
 - [Field mapping](PROVIDER_FIELD_MAPPING.md): detailed provider-to-contract mappings and research.
 - [Contributing](CONTRIBUTING.md): development, checks and provider contributions.
 
-Generate the API reference with `cargo doc --all-features --no-deps`. Runnable examples are in [examples/](examples/); examples that contact a service do so only when run explicitly.
+Read the [API reference on docs.rs](https://docs.rs/ip-insight-rs/latest/ip_insight_rs/) or generate it locally with `cargo doc --all-features --no-deps`. Runnable examples are in [examples/](examples/); examples that contact a service do so only when run explicitly.
 
 ## License
 

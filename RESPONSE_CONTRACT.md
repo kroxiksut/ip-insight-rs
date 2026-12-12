@@ -1,6 +1,6 @@
 # Normalized response contract 0.1
 
-Status: implemented Rust data types and normalization, subject to change before release. See [PROVIDER_FIELD_MAPPING.md](PROVIDER_FIELD_MAPPING.md) for field-level sources and provider-specific limitations. This contract describes one observation for one IP address from one provider, whether remote or local; it does not itself serialize, cache or combine provider results.
+Status: implemented Rust data types and normalization in the 0.1 series; future versions may change the API. See [PROVIDER_FIELD_MAPPING.md](PROVIDER_FIELD_MAPPING.md) for field-level sources and provider-specific limitations. This contract describes one observation for one IP address from one provider, whether remote or local; it does not itself serialize, cache or combine provider results.
 
 ## Rust types
 
@@ -14,7 +14,7 @@ Each classification is the selected provider's statement under its own definitio
 
 ## Mapping and errors
 
-When a remote response supplies an IP, the adapter validates and compares it to the requested IP. DaData normally does not echo the requested IP, so that comparison is unavailable for its documented response. A local range lookup reports the queried IP; no separate IP is inferred from the database record. Transport failures, provider-reported failures, malformed whole responses, invalid returned IPs and IP mismatches are request errors. Invalid or conflicting optional fields are omitted and produce a `FieldIssue` with a common field path and `InvalidValue` or `ConflictingValues`; an ordinarily missing field is not an issue. Issues do not include raw payloads, credentials or sensitive values. Individual adapters perform validation, while public response fields alone do not enforce these rules. The common provider interface distinguishes remote failures, local database failures and missing records.
+When a remote response supplies an IP, the adapter validates and compares it to the requested IP. DaData normally does not echo the requested IP, so that comparison is unavailable for its documented response. A local range lookup reports the queried IP; no separate IP is inferred from the database record. Transport failures, provider-reported failures, malformed whole responses, invalid returned IPs and IP mismatches are request errors. Successful JSON responses with repeated object keys, including in nested objects, are treated as malformed because their values are ambiguous; non-success responses retain the adapter’s existing HTTP-status handling. Invalid or conflicting optional fields are omitted and produce a `FieldIssue` with a common field path and `InvalidValue` or `ConflictingValues`; an ordinarily missing field is not an issue. Issues do not include raw payloads, credentials or sensitive values. Individual adapters perform validation, while public response fields alone do not enforce these rules. The common provider interface distinguishes remote failures, local database failures and missing records.
 
 One result has one source. No implicit follow-up requests or cross-provider merges occur. A future merge must preserve per-field provenance, observation time, conflicts and explicit consent for each external request.
 
@@ -24,4 +24,4 @@ One result has one source. No implicit follow-up requests or cross-provider merg
 
 ## Remaining design work
 
-Further work includes provider capabilities and classification scope, safe language/code wrappers, conditional serialization and additional adapters with failure-based tests. Exact future field names and compatibility promises remain open before the first release.
+Further work includes provider capabilities and classification scope, safe language/code wrappers, conditional serialization and additional adapters with failure-based tests. Exact future field names and compatibility guarantees for changes within the 0.1 series remain to be decided.

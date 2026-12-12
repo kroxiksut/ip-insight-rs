@@ -18,6 +18,22 @@ This guide describes the adapters currently in the crate. Provider terms, plans 
 
 Each feature listed here is in addition to `http` when using the built-in transport. The `none` entries do not need a provider-specific feature. The table describes adapter support, not guarantees about plan entitlements, data freshness or geographic reachability.
 
+## Official documentation cross-check (2026-12-12)
+
+The following review compares the documented interfaces and plan descriptions with the adapters. It is not a live authentication or availability test, a legal determination, or a guarantee of geographic reachability. Field availability and quotas can change; consult the provider's current terms for the actual use case.
+
+| Provider | Documented interface and examples relevant to the adapter | Plan, terms and verification limits |
+| --- | --- | --- |
+| [IP2Location.io](https://www.ip2location.io/ip2location-documentation) | HTTPS JSON, keyless IP lookup; examples include country, city, coordinates, UTC offset, ASN and open-proxy flag. The provider also supports keys, which this adapter does not. | The provider documents 1,000 keyless queries daily and a separate keyed Free plan. Its [pricing page](https://www.ip2location.io/pricing) requires attribution for the keyed Free plan. The provider’s [API terms](https://www.ip2location.io/terms-of-service) describe a 30-day cache limit; verify their applicability to the intended keyless use. |
+| [IPinfo Lite](https://ipinfo.io/developers/lite-api) | HTTPS Lite endpoint; IP, country, continent, ASN, AS name and domain. [Bearer authentication](https://ipinfo.io/developers) is supported. | Free authenticated Lite requests are advertised without a daily or monthly quota; the provider's [FAQ](https://community.ipinfo.io/t/ipinfo-lite-faq/6768) states CC BY-SA 4.0 and attribution for Lite API data. |
+| [2ip.ua](https://2ip.ua/ru/api/our-api) | HTTPS Geo-IP JSON examples cover IPv4 and IPv6, translated country, region and city names, and coordinates. | The documentation offers two free requests per source IP per day for each API and describes paid API keys; this adapter supports only the keyless form. A separate API licence or terms page was not located during this review; confirm applicable conditions with the provider. |
+| [2ip.io](https://2ip.io/api-docs/) | HTTPS geolocation JSON with a query token; documented fields include IP, city, country code, coordinates, time zone and ASN. | The [free offer](https://2ip.io/free/) advertises 10,000 geolocation requests monthly; the API documentation states 3 requests per second per source IP for free tokens. The [terms](https://2ip.io/terms/) prohibit automated access outside the approved API. |
+| [ipwhois.io](https://ipwhois.io/documentation) | Free HTTPS endpoint without a token; examples include location, connection ASN and time zone. Security data is not part of this adapter. | The provider states 1,000 free requests daily per client IP and says commercial use is allowed. Its [terms](https://ipwhois.io/terms) also restrict redistribution and discuss registration; verify their application to the chosen use. |
+| [ipapi.co](https://ipapi.co/api/) | HTTPS JSON, optionally authenticated by query key; documented values include location, UTC offset, ASN and organization. | The [pricing page](https://ipapi.co/pricing/) describes a limited-time free trial for testing rather than production, and may apply further restrictions; successful anonymous or keyed access was not reverified here. |
+| [ip-api.com](https://ip-api.com/docs/api:json) | Free JSON uses keyless HTTP; Pro uses HTTPS with a query key. The adapter requests location, time zone, network data and the combined proxy/VPN/Tor flag. | Free is limited to 45 requests per minute per IP and is restricted by [terms](https://ip-api.com/docs/legal) to non-commercial use; Pro has separate terms. The application must respect rate-limit headers and shared-IP usage. |
+| [IPGeolocation.io](https://ipgeolocation.io/documentation/ip-location-api.html) | HTTPS v3 JSON with `apiKey` query parameter; free examples include location, time zone and basic ASN fields. | The [pricing page](https://ipgeolocation.io/pricing.html) advertises 1,000 free credits per day; plan-specific fields and [terms](https://ipgeolocation.io/tos.html) apply. Keyed access was not tested. |
+| [DaData](https://dadata.ru/api/iplocate/) | HTTPS city-by-IP lookup for addresses in Russia; `Authorization: Token` and optional Russian/English language. Documented data include city, region, country and coordinates. | Registration and a key are required. The provider documents up to 10,000 free requests daily and additional request/connection rate limits; review its [offer and documents](https://dadata.ru/docs/). Keyed access was not tested. |
+
 ## IP2Location.io
 
 The IP2Location.io adapter performs one explicit lookup for the given IPv4 or IPv6 address. Enable the `http` feature to use the built-in synchronous HTTPS transport, or implement `ip2location::Transport` to control how the request is sent. The built-in transport has a 10-second global timeout, does not follow redirects, and limits response bodies to 64 KiB. It blocks the calling thread. No requests are made merely by adding the dependency. The initial adapter supports the keyless endpoint only; API-key authentication and provider fallbacks are not implemented.
@@ -33,7 +49,7 @@ fn example(ip: IpAddr) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The provider receives both the connection's source IP address and the requested IP address. Review current [IP2Location.io documentation](https://www.ip2location.io/ip2location-documentation), terms, quotas and attribution requirements before use. Its free proxy field detects open proxies only; it is not a negative VPN or Tor determination.
+The provider receives both the connection's source IP address and the requested IP address. Review current [IP2Location.io documentation](https://www.ip2location.io/ip2location-documentation), [API terms](https://www.ip2location.io/terms-of-service), quotas and attribution requirements before use. The API terms describe a 30-day limit on cached data; verify their applicability to keyless usage. Its free proxy field detects open proxies only; it is not a negative VPN or Tor determination.
 
 ## IPinfo Lite
 
@@ -71,7 +87,7 @@ fn example(ip: IpAddr) -> Result<(), Box<dyn std::error::Error>> {
 
 ## 2ip.io
 
-The 2ip.io geolocation adapter requires a user-provided API token. The provider documents the token as a URL query parameter; it cannot be kept out of the URL when using that documented method. The library does not include credentials or raw response bodies in its errors. Custom transports must explicitly support query-token authentication, enforce response and time limits, and avoid logging credentials. The built-in HTTPS transport does not follow redirects or retry.
+The 2ip.io geolocation adapter requires a user-provided API token. The provider advertises 10,000 free geolocation requests monthly and documents a limit of three requests per second per source IP for free tokens; the adapter does not enforce this quota. The provider’s terms prohibit automated access outside the approved API. The provider documents the token as a URL query parameter; it cannot be kept out of the URL when using that documented method. The library does not include credentials or raw response bodies in its errors. Custom transports must explicitly support query-token authentication, enforce response and time limits, and avoid logging credentials. The built-in HTTPS transport does not follow redirects or retry.
 
 **Credential handling:** The provider, intermediaries and network diagnostics may record the full request URL. In particular, `ureq` TRACE logging is not redacted. Avoid logging request URLs or enabling wire-level TRACE with real tokens, and use only trusted transports and proxies. Review [2ip.io API documentation](https://2ip.io/ru/api-docs/) and terms before use.
 
@@ -103,7 +119,7 @@ fn example(ip: IpAddr) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The free API does not provide VPN, proxy or other security classifications, so they remain unknown. The provider receives the queried address and the source address of the connection. Review the [API documentation](https://ipwhois.io/documentation) and terms before use; the provider states a limit of 1,000 free requests per day per source IP.
+The free API does not provide VPN, proxy or other security classifications, so they remain unknown. The provider describes commercial use as allowed, while its terms also restrict redistribution and discuss registration; check the terms for the intended use. The provider receives the queried address and the source address of the connection. Review the [API documentation](https://ipwhois.io/documentation) and terms before use; the provider states a limit of 1,000 free requests per day per source IP.
 
 ## ipapi.co
 
@@ -137,7 +153,7 @@ fn example(ip: IpAddr) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The built-in free transport serializes requests within the process and honors the provider's `X-Rl` and `X-Ttl` headers; if limits are exhausted or headers cannot be read, it refuses further calls until the reset or a conservative cooldown. It does not retry automatically. Other processes sharing the same public IP are outside this process-local coordination; the application must coordinate them to respect the provider's limit. A custom transport must explicitly implement `get_ip_api_free` and enforce the same requirements. The provider's `proxy` field represents a combined proxy, VPN or Tor indication; individual flags remain unknown.
+The built-in free transport serializes request initiation within the process until response headers arrive and honors the provider's `X-Rl` and `X-Ttl` headers; if limits are exhausted or headers cannot be read, it refuses further calls until the reset or a conservative cooldown. It does not retry automatically. Other processes sharing the same public IP are outside this process-local coordination; the application must coordinate them to respect the provider's limit. A custom transport must explicitly implement `get_ip_api_free` and enforce the same requirements. The provider's `proxy` field represents a combined proxy, VPN or Tor indication; individual flags remain unknown.
 
 ## IPGeolocation.io
 

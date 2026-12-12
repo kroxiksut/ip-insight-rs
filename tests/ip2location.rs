@@ -124,3 +124,71 @@ fn timeout_is_distinct_from_other_transport_failures() {
         Err(Error::Transport(TransportError::TimedOut))
     ));
 }
+
+#[test]
+fn duplicate_provider_fields_are_not_treated_as_unambiguous() {
+    // Repeated fields are ambiguous, even if the last value looks valid.
+    let duplicate_country =
+        reply(r#"{"ip":"203.0.113.42","country_code":"US","country_code":"RU"}"#);
+    assert!(matches!(
+        lookup(&duplicate_country, ip()),
+        Err(Error::MalformedResponse)
+    ));
+
+    let duplicate_ip = reply(r#"{"ip":"203.0.113.43","ip":"203.0.113.42"}"#);
+    assert!(matches!(
+        lookup(&duplicate_ip, ip()),
+        Err(Error::MalformedResponse)
+    ));
+
+    let duplicate_nested = reply(r#"{"ip":"203.0.113.42","unused":{"x":1,"x":2}}"#);
+    assert!(matches!(
+        lookup(&duplicate_nested, ip()),
+        Err(Error::MalformedResponse)
+    ));
+}
+
+#[test]
+fn json_depth_remains_bounded_and_keys_are_scoped_per_object() {
+    // The same key in different objects is not a duplicate.
+    let siblings = reply(r#"{"ip":"203.0.113.42","unused":[{"x":1},{"x":2}]}"#);
+    assert!(lookup(&siblings, ip()).is_ok());
+
+    // serde_json's recursion limit must still reject deeply nested input.
+    let deep = format!(
+        "{{\"ip\":\"203.0.113.42\",\"unused\":{}0{}}}",
+        "[".repeat(150),
+        "]".repeat(150)
+    );
+    assert!(matches!(
+        lookup(&reply(&deep), ip()),
+        Err(Error::MalformedResponse)
+    ));
+}
+
+#[test]
+fn non_success_status_survives_ambiguous_or_malformed_json() {
+    for body in [r#"{"x":1,"x":2}"#, "{"] {
+        let response = Fake {
+            status: 503,
+            body: body.as_bytes().to_vec(),
+        };
+        assert!(matches!(
+            lookup(&response, ip()),
+            Err(Error::HttpStatus(503))
+        ));
+    }
+}
+
+#[test]
+fn http_response_debug_does_not_expose_provider_body() {
+    let response = HttpResponse {
+        status: 200,
+        body: br#"{"api_key":"synthetic-secret","ip":"203.0.113.42"}"#.to_vec(),
+    };
+    let output = format!("{response:?}");
+    assert!(!output.contains("synthetic-secret"));
+    assert!(!output.contains("203.0.113.42"));
+    assert!(!output.contains("115, 121, 110, 116"));
+    assert!(output.contains("200"));
+}

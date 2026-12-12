@@ -14,7 +14,7 @@ For a local checkout, use its actual path instead:
 ip-insight-rs = { path = "../ip-insight-rs", features = ["http"] }
 ~~~
 
-A minimum supported Rust version has not yet been established.
+The development version targets Rust 1.88 with all features. Version 0.1.0 was published without a declared minimum Rust version. CI is configured to check fresh dependency resolutions on Linux, Windows and macOS; dependency releases may change their Rust requirements, so a newer resolution can require changes to preserve this target.
 
 Cargo imports the package as `ip_insight_rs`. Default features are empty; `http` enables the built-in blocking HTTPS transport. The crate and `UreqTransport::default()` do not make a lookup until the application calls a provider.
 

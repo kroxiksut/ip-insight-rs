@@ -1,6 +1,6 @@
 # Provider field mapping
 
-Research snapshot: 2026-12-09. The common response types and several adapters are implemented; their API remains subject to change before release. These tables also retain proposed fields and historical research that are not necessarily implemented. Provider documentation, examples, plan entitlements and endpoint behavior can change. Rows describe documented fields or examples, not proof that every response or plan contains them. The original comparison did not establish country-level reachability. For endpoints, terms and later connection observations see [PROVIDERS.md](PROVIDERS.md).
+Research snapshot: 2026-12-09. The common response types and several adapters are implemented; their API may change in future versions. These tables also retain proposed fields and historical research that are not necessarily implemented. Provider documentation, examples, plan entitlements and endpoint behavior can change. Rows describe documented fields or examples, not proof that every response or plan contains them. The original comparison did not establish country-level reachability. For endpoints, terms and later connection observations see [PROVIDERS.md](PROVIDERS.md).
 
 ## Common paths and proposed extensions
 

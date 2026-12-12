@@ -4,12 +4,23 @@
 pub const MAX_RESPONSE_BYTES: usize = 64 * 1024;
 
 /// A bounded HTTP response supplied by the transport.
-#[derive(Debug, Clone)]
+///
+/// The debug representation omits the body, which may contain sensitive data.
+#[derive(Clone)]
 pub struct HttpResponse {
     /// HTTP status code.
     pub status: u16,
     /// Response body; transports must enforce the response-size limit while reading.
     pub body: Vec<u8>,
+}
+
+impl std::fmt::Debug for HttpResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpResponse")
+            .field("status", &self.status)
+            .field("body_len", &self.body.len())
+            .finish()
+    }
 }
 
 /// Failure reported by a caller-provided transport.
@@ -99,7 +110,12 @@ impl std::fmt::Display for Error {
 }
 impl std::error::Error for Error {}
 
-/// Synchronous HTTPS transport with a 10-second total timeout and no redirects.
+/// Synchronous HTTPS transport with a 10-second network-operation timeout and no redirects.
+///
+/// The ip-api.com Free mode uses HTTP and holds a process-local rate-limit gate
+/// until response headers arrive. Waiting for that gate is not included in the
+/// 10-second network timeout.
+/// This interface does not provide cancellation of an in-progress request.
 #[cfg(feature = "http")]
 pub struct UreqTransport {
     agent: ureq::Agent,
@@ -182,7 +198,16 @@ impl UreqTransport {
             .take((MAX_RESPONSE_BYTES + 1) as u64)
             .read_to_end(&mut body)
             .map_err(|error| {
-                if error.kind() == std::io::ErrorKind::TimedOut {
+                // ureq's body reader can wrap its timeout in an io::Error of kind Other.
+                let nested_timeout = match error
+                    .get_ref()
+                    .and_then(|inner| inner.downcast_ref::<ureq::Error>())
+                {
+                    Some(ureq::Error::Timeout(_)) => true,
+                    Some(ureq::Error::Io(inner)) => inner.kind() == std::io::ErrorKind::TimedOut,
+                    _ => false,
+                };
+                if error.kind() == std::io::ErrorKind::TimedOut || nested_timeout {
                     TransportError::TimedOut
                 } else {
                     TransportError::RequestFailed
@@ -479,5 +504,177 @@ mod free_limit_tests {
         gate.observe(Some(4), Some(22), true, now);
         assert!(!gate.permits(now + Duration::from_secs(21)));
         assert!(gate.permits(now + Duration::from_secs(22)));
+    }
+}
+
+#[cfg(all(test, feature = "http"))]
+mod body_limit_regression_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::time::{Duration, Instant};
+
+    fn serve_once(
+        body: Vec<u8>,
+        declared_length: usize,
+        gzip: bool,
+    ) -> Result<HttpResponse, TransportError> {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let worker = std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let mut socket = loop {
+                match listener.accept() {
+                    Ok((socket, _)) => break socket,
+                    Err(error)
+                        if error.kind() == std::io::ErrorKind::WouldBlock
+                            && Instant::now() < deadline =>
+                    {
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(error) => panic!("test server accept failed: {error}"),
+                }
+            };
+            socket
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            let mut request = [0u8; 2048];
+            let _ = socket.read(&mut request).unwrap();
+            let encoding = if gzip {
+                "Content-Encoding: gzip\r\n"
+            } else {
+                ""
+            };
+            write!(socket, "HTTP/1.1 200 OK\r\nContent-Length: {declared_length}\r\n{encoding}Connection: close\r\n\r\n").unwrap();
+            socket.write_all(&body).unwrap();
+        });
+        let config = ureq::Agent::config_builder()
+            .https_only(false)
+            .proxy(None)
+            .timeout_global(Some(Duration::from_secs(5)))
+            .max_redirects(0)
+            .http_status_as_error(false)
+            .build();
+        let transport = UreqTransport {
+            agent: config.into(),
+        };
+        let response = transport.get(&format!("http://{address}/"));
+        worker.join().unwrap();
+        response
+    }
+
+    #[test]
+    fn response_limit_applies_after_gzip_decompression() {
+        // A 98-byte gzip stream expands to 65,537 bytes.
+        let compressed = vec![
+            31, 139, 8, 0, 0, 0, 0, 0, 2, 10, 237, 193, 129, 0, 0, 0, 0, 195, 32, 205, 249, 147,
+            252, 32, 85, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+            0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 13, 115, 47, 157, 103, 1, 0, 1, 0,
+        ];
+        let length = compressed.len();
+        assert!(matches!(
+            serve_once(compressed, length, true),
+            Err(TransportError::ResponseTooLarge)
+        ));
+
+        let exact = vec![b'X'; MAX_RESPONSE_BYTES];
+        assert_eq!(
+            serve_once(exact, MAX_RESPONSE_BYTES, false)
+                .unwrap()
+                .body
+                .len(),
+            MAX_RESPONSE_BYTES
+        );
+    }
+
+    #[test]
+    fn truncated_body_is_a_transport_failure_not_a_partial_success() {
+        assert!(matches!(
+            serve_once(b"partial".to_vec(), 1024, false),
+            Err(TransportError::RequestFailed)
+        ));
+    }
+}
+
+#[cfg(all(test, feature = "http"))]
+mod timeout_regression_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+    use std::time::{Duration, Instant};
+
+    fn stalled_response(send_headers: bool) -> Result<HttpResponse, TransportError> {
+        let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+        let address = listener.local_addr().unwrap();
+        listener.set_nonblocking(true).unwrap();
+        let worker = std::thread::spawn(move || {
+            let deadline = Instant::now() + Duration::from_secs(5);
+            let mut socket = loop {
+                match listener.accept() {
+                    Ok((socket, _)) => break socket,
+                    Err(error)
+                        if error.kind() == std::io::ErrorKind::WouldBlock
+                            && Instant::now() < deadline =>
+                    {
+                        std::thread::sleep(Duration::from_millis(5));
+                    }
+                    Err(error) => panic!("test server accept failed: {error}"),
+                }
+            };
+            socket
+                .set_read_timeout(Some(Duration::from_secs(5)))
+                .unwrap();
+            let mut request = [0u8; 2048];
+            let _ = socket.read(&mut request).unwrap();
+            if send_headers {
+                socket
+                    .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: close\r\n\r\n")
+                    .unwrap();
+                socket.flush().unwrap();
+            }
+            std::thread::sleep(Duration::from_millis(900));
+        });
+        let config = ureq::Agent::config_builder()
+            .https_only(false)
+            .proxy(None)
+            .timeout_global(Some(Duration::from_millis(250)))
+            .max_redirects(0)
+            .http_status_as_error(false)
+            .build();
+        let transport = UreqTransport {
+            agent: config.into(),
+        };
+        let url = format!("http://{address}/");
+        let response = if send_headers {
+            // Prove the headers arrived before exercising the shared body reader.
+            let response = transport
+                .agent
+                .get(&url)
+                .call()
+                .expect("headers should arrive");
+            UreqTransport::read_response(response)
+        } else {
+            transport.get(&url)
+        };
+        worker.join().unwrap();
+        response
+    }
+
+    #[test]
+    fn stalled_headers_report_timeout() {
+        assert!(matches!(
+            stalled_response(false),
+            Err(TransportError::TimedOut)
+        ));
+    }
+
+    #[test]
+    fn stalled_body_reports_timeout() {
+        assert!(matches!(
+            stalled_response(true),
+            Err(TransportError::TimedOut)
+        ));
     }
 }

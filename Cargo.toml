@@ -1,7 +1,8 @@
 [package]
 name = "ip-insight-rs"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
+rust-version = "1.88"
 description = "IP address information from online providers and local databases"
 license = "MIT OR Apache-2.0"
 readme = "README.md"
