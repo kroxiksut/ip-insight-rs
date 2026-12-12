@@ -153,7 +153,7 @@ fn example(ip: IpAddr) -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-The built-in free transport serializes request initiation within the process until response headers arrive and honors the provider's `X-Rl` and `X-Ttl` headers; if limits are exhausted or headers cannot be read, it refuses further calls until the reset or a conservative cooldown. It does not retry automatically. Other processes sharing the same public IP are outside this process-local coordination; the application must coordinate them to respect the provider's limit. A custom transport must explicitly implement `get_ip_api_free` and enforce the same requirements. The provider's `proxy` field represents a combined proxy, VPN or Tor indication; individual flags remain unknown.
+The built-in free transport allows one request to reach response headers at a time per process; concurrent attempts return `RateLimited` immediately. It honors the provider's `X-Rl` and `X-Ttl` headers; if limits are exhausted or headers cannot be read, it refuses further calls until the reset or a conservative cooldown. It does not retry automatically. Other processes sharing the same public IP are outside this process-local coordination; the application must coordinate them to respect the provider's limit. A custom transport must explicitly implement `get_ip_api_free` and enforce the same requirements. The provider's `proxy` field represents a combined proxy, VPN or Tor indication; individual flags remain unknown.
 
 ## IPGeolocation.io
 

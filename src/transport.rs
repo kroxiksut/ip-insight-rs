@@ -32,7 +32,7 @@ pub enum TransportError {
     AuthenticationUnsupported,
     /// The transport does not support the explicitly requested free IP-API mode.
     FreeModeUnsupported,
-    /// A provider rate limit is still active.
+    /// The provider rate limit is active, or another ip-api.com Free request holds the gate.
     RateLimited,
     /// The request could not be completed for another reason.
     RequestFailed,
@@ -45,7 +45,7 @@ pub trait Transport {
     /// Fetch the requested URL without silently redirecting or retrying it.
     fn get(&self, url: &str) -> Result<HttpResponse, TransportError>;
 
-    /// Explicit unencrypted ip-api.com Free request. Implementations must honor X-Rl and X-Ttl and serialize concurrent requests for that rate limit.
+    /// Explicit unencrypted ip-api.com Free request. Implementations must honor X-Rl and X-Ttl and coordinate concurrent requests for that rate limit.
     fn get_ip_api_free(&self, _url: &str) -> Result<HttpResponse, TransportError> {
         Err(TransportError::FreeModeUnsupported)
     }
@@ -113,8 +113,8 @@ impl std::error::Error for Error {}
 /// Synchronous HTTPS transport with a 10-second network-operation timeout and no redirects.
 ///
 /// The ip-api.com Free mode uses HTTP and holds a process-local rate-limit gate
-/// until response headers arrive. Waiting for that gate is not included in the
-/// 10-second network timeout.
+/// until response headers arrive. A concurrent call returns
+/// [TransportError::RateLimited] rather than waiting for the gate.
 /// This interface does not provide cancellation of an in-progress request.
 #[cfg(feature = "http")]
 pub struct UreqTransport {
@@ -233,10 +233,8 @@ impl Transport for UreqTransport {
         static GATE: std::sync::OnceLock<std::sync::Mutex<FreeRateGate>> =
             std::sync::OnceLock::new();
         static AGENT: std::sync::OnceLock<ureq::Agent> = std::sync::OnceLock::new();
-        let mut gate = GATE
-            .get_or_init(|| std::sync::Mutex::new(FreeRateGate::default()))
-            .lock()
-            .map_err(|_| TransportError::RequestFailed)?;
+        let mut gate =
+            lock_free_gate(GATE.get_or_init(|| std::sync::Mutex::new(FreeRateGate::default())))?;
         let now = std::time::Instant::now();
         if !gate.permits(now) {
             return Err(TransportError::RateLimited);
@@ -305,6 +303,17 @@ impl Transport for UreqTransport {
             return Err(TransportError::RequestFailed);
         }
         self.execute_request(self.agent.get(url).query("key", key))
+    }
+}
+
+#[cfg(all(feature = "http", feature = "ip-api-com"))]
+fn lock_free_gate(
+    gate: &std::sync::Mutex<FreeRateGate>,
+) -> Result<std::sync::MutexGuard<'_, FreeRateGate>, TransportError> {
+    match gate.try_lock() {
+        Ok(guard) => Ok(guard),
+        Err(std::sync::TryLockError::WouldBlock) => Err(TransportError::RateLimited),
+        Err(std::sync::TryLockError::Poisoned(_)) => Err(TransportError::RequestFailed),
     }
 }
 
@@ -491,6 +500,26 @@ mod query_tests {
 mod free_limit_tests {
     use super::*;
     use std::time::{Duration, Instant};
+    #[test]
+    fn concurrent_free_lookup_does_not_wait_for_busy_gate() {
+        use std::sync::{mpsc, Arc, Mutex};
+        use std::thread;
+
+        let gate = Arc::new(Mutex::new(FreeRateGate::default()));
+        let held = gate.lock().unwrap();
+        let other_gate = Arc::clone(&gate);
+        let (sender, receiver) = mpsc::channel();
+        let worker = thread::spawn(move || {
+            let result = lock_free_gate(&other_gate).map(|_| ());
+            sender.send(result).unwrap();
+        });
+        let result = receiver.recv_timeout(Duration::from_millis(500));
+        drop(held);
+        worker.join().unwrap();
+        assert_eq!(result, Ok(Err(TransportError::RateLimited)));
+        assert!(lock_free_gate(&gate).is_ok());
+    }
+
     #[test]
     fn exhausted_or_missing_headers_prevent_requests_until_reset() {
         let now = Instant::now();

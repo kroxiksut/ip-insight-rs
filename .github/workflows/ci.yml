@@ -77,6 +77,9 @@ jobs:
       - name: Run Clippy
         run: cargo clippy --all-targets --all-features -- -D warnings
 
+      - name: Test with serde_json arbitrary precision
+        run: cargo test --all-features --features serde_json/arbitrary_precision
+
       - name: Build Rustdoc without warnings
         run: cargo doc --all-features --no-deps
         env:

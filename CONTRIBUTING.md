@@ -39,6 +39,9 @@ GitHub Actions runs tests with no optional features and with all features on Lin
 
 Explain the problem and the change, link relevant provider documentation and terms, and list the checks performed. Include any outstanding limitations or unverified assumptions. Keep provider catalogue entries and user-facing documentation in step with the implementation.
 
+
+When adding, removing or renaming files needed in the published crate, update the explicit package include list in Cargo.toml and check the result with `cargo package --list`.
+
 ## Licensing
 
 Unless explicitly stated otherwise, contributions to this project are licensed under both the [MIT License](LICENSE-MIT) and the [Apache License, Version 2.0](LICENSE-APACHE), at the recipient's option. Third-party provider data and services have separate licences and terms; a code contribution does not grant rights to them.
