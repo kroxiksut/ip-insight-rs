@@ -1,5 +1,5 @@
 //! Optional application-owned credentials for online providers.
-//! No environment variables are read until [`ProviderCredentials::from_env`](crate::credentials::ProviderCredentials::from_env) is called.
+//! No environment variables are read until [`ProviderCredentials::from_env`] is called.
 
 /// Separate credentials for providers whose adapters currently support keys.
 /// Values can be assigned by the application or loaded explicitly from the environment.

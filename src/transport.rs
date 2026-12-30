@@ -565,6 +565,7 @@ mod body_limit_regression_tests {
                     Err(error) => panic!("test server accept failed: {error}"),
                 }
             };
+            socket.set_nonblocking(false).unwrap();
             socket
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();
@@ -652,6 +653,7 @@ mod timeout_regression_tests {
                     Err(error) => panic!("test server accept failed: {error}"),
                 }
             };
+            socket.set_nonblocking(false).unwrap();
             socket
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();

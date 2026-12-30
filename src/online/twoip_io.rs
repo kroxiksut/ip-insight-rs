@@ -2,7 +2,7 @@
 //!
 //! The documented API places its token in the URL query. URL-bearing logs,
 //! proxies and diagnostic traces may therefore expose it. No request is made
-//! until [`lookup`](crate::online::twoip_io::lookup) is called.
+//! until [`lookup`] is called.
 
 use std::net::IpAddr;
 use std::time::SystemTime;

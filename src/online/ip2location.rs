@@ -1,6 +1,6 @@
 //! IP2Location.io free/keyless single-IP lookup.
 //!
-//! No request is made until [`lookup`](crate::online::ip2location::lookup) is called. The caller chooses the transport.
+//! No request is made until [`lookup`] is called. The caller chooses the transport.
 //! The provider-defined proxy indicator has plan-dependent coverage. A true value does not identify the matched category; keyless coverage is unconfirmed.
 
 use std::net::IpAddr;

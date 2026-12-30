@@ -1,7 +1,7 @@
 //! 2ip.ua Geo-IP lookup. The free endpoint has a small daily quota.
 //!
 //! Names are selected in the requested language without inventing fallbacks.
-//! No request is made until [`lookup`](crate::online::twoip_ua::lookup) or [`lookup_in`](crate::online::twoip_ua::lookup_in) is called.
+//! No request is made until [`lookup`] or [`lookup_in`] is called.
 
 use std::net::IpAddr;
 use std::time::SystemTime;

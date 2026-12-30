@@ -1,7 +1,7 @@
 //! IPinfo Lite single-IP lookup. A caller-supplied access token is required.
 //!
 //! The token is sent in an Authorization header, never in the request URL.
-//! No request is made until [`lookup`](crate::online::ipinfo_lite::lookup) is called.
+//! No request is made until [`lookup`] is called.
 
 use std::net::IpAddr;
 use std::time::SystemTime;
