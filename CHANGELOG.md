@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.2 (Unreleased)
+## 0.1.2
 
 - Add optional `country-is` and `geojs` adapters for explicit country lookups over HTTPS. Both implement `Provider` and offer a direct `lookup` function. Existing `RemoteService` variants remain compatible, and `http` remains a separate opt-in for the built-in transport.
 
