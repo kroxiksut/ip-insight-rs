@@ -9,7 +9,7 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "0.4"
-ip-insight-rs = { path = "..", features = ["twoip-io", "ipwhois-io", "ipapi-co", "offline-mmdb", "ip-api-com", "ipgeolocation-io", "dadata"] }
+ip-insight-rs = { path = "..", features = ["twoip-io", "ipwhois-io", "ipapi-co", "offline-mmdb", "ip-api-com", "ipgeolocation-io", "dadata", "country-is", "geojs"] }
 
 [[bin]]
 name = "ip2location_response"
@@ -78,4 +78,18 @@ path = "fuzz_targets/dadata_response.rs"
 test = false
 doc = false
 bench = false
+[[bin]]
+name = "country_is_response"
+path = "fuzz_targets/country_is_response.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "geojs_response"
+path = "fuzz_targets/geojs_response.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

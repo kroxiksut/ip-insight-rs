@@ -1,6 +1,6 @@
 [package]
 name = "ip-insight-rs"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.88"
 description = "IP address information from online providers and local databases"
@@ -32,7 +32,9 @@ include = [
     "/src/offline/dbip_city.rs",
     "/src/offline/ipinfo_lite.rs",
     "/src/online.rs",
+    "/src/online/country_is.rs",
     "/src/online/dadata.rs",
+    "/src/online/geojs.rs",
     "/src/online/ip2location.rs",
     "/src/online/ip_api_com.rs",
     "/src/online/ipapi_co.rs",
@@ -44,12 +46,14 @@ include = [
     "/src/provider.rs",
     "/src/transport.rs",
     "/tests/contract_examples.rs",
+    "/tests/country_is.rs",
     "/tests/credentials.rs",
     "/tests/dadata.rs",
     "/tests/diagnostic_redaction.rs",
     "/tests/fixtures/README.md",
     "/tests/fixtures/dbip_synthetic.mmdb",
     "/tests/fixtures/ipinfo_synthetic.mmdb",
+    "/tests/geojs.rs",
     "/tests/ip2location.rs",
     "/tests/ip_api_com.rs",
     "/tests/ipapi_co.rs",
@@ -76,6 +80,8 @@ maxminddb = { version = "0.33", optional = true, default-features = false }
 
 [features]
 default = []
+country-is = []
+geojs = []
 http = ["dep:ureq"]
 html = ["dep:scraper"]
 twoip-io = ["dep:jiff-tzdb"]

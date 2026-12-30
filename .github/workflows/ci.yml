@@ -35,6 +35,26 @@ jobs:
       - name: Check all examples
         run: cargo check --examples --all-features
 
+  country-features:
+    name: Country adapter (${{ matrix.features }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        features: ["country-is", "geojs", "country-is,http", "geojs,http"]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test feature configuration
+        run: cargo test --no-default-features --features ${{ matrix.features }}
+
   msrv:
     name: MSRV (${{ matrix.os }}, ${{ matrix.features }})
     runs-on: ${{ matrix.os }}

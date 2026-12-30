@@ -18,6 +18,14 @@ When a remote response supplies an IP, the adapter validates and compares it to 
 
 One result has one source. No implicit follow-up requests or cross-provider merges occur. A future merge must preserve per-field provenance, observation time, conflicts and explicit consent for each external request.
 
+## Comparing existing observations
+
+An application can inspect already obtained `IpInsight` values without another request. There is no comparison API in version 0.1.2; whether NRR or another consumer needs a reusable helper remains to be confirmed. Any future helper must remain separate from provider selection, result merging, and the application's decision about what to trust. It must not issue requests, retry, switch sources or store observations implicitly.
+
+Compare only observations of the same explicitly queried IP and compatible semantics. For example, an ISO country code describing approximate IP geolocation is distinct from a network's registration country or a CDN node's location. Preserve each observation's source, retrieval time, optional data-update time and field issues; a missing or invalid field remains unknown, and an error is not a country code. Retrieval time is not a data-update time; staleness and the comparison time belong to the application, not to an implicit clock or TTL. A consumer must retain failed requests separately because a failed lookup is not an `IpInsight` value.
+
+A display may show the distribution of known country codes, their sources, agreement, conflict, a tie or a numerical lead. For example, NL, NL and DE describe two observations for NL and one for DE while retaining the conflict; this does not establish NL as the true location. A single known observation is not agreement, and repeated observations from the same provider are not independent votes. Shared upstream databases must be noted when known; an unknown upstream does not establish independence. Code labels with different language or meaning, provider-specific classification flags and composite classifications cannot be treated as interchangeable merely because their names appear similar. Neither a lead nor agreement proves location, route, independence or statistical confidence. Full field merging with per-field provenance is outside this iteration.
+
 ## Provider examples
 
 [tests/contract_examples.rs](tests/contract_examples.rs) constructs observations from reduced, documented examples of [2ip.io](https://2ip.io/ru/api-docs/) and [IPinfo Lite](https://ipinfo.io/developers/lite-api). The first illustrates decimal-string coordinates, a numeric ASN string and a negative hosting classification without inferring VPN status. The second illustrates an `AS`-prefixed ASN and leaves city, time zone and classifications unknown. The transformations are illustrative test code only; they are not production adapters and do not establish malformed-input handling, provider availability or any network guarantees.

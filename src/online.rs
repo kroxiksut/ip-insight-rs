@@ -1,5 +1,17 @@
 //! Online providers using caller-selected HTTP transports.
 
+/// Country.is country-by-IP provider (requires `country-is`).
+#[cfg(feature = "country-is")]
+pub mod country_is;
+#[cfg(feature = "country-is")]
+pub use country_is::CountryIs;
+
+/// GeoJS country-by-IP provider (requires `geojs`).
+#[cfg(feature = "geojs")]
+pub mod geojs;
+#[cfg(feature = "geojs")]
+pub use geojs::GeoJs;
+
 /// DaData city-by-IP provider (requires `dadata`).
 #[cfg(feature = "dadata")]
 pub mod dadata;

@@ -4,7 +4,7 @@
 
 `Provider` exposes `lookup(IpAddr) -> Result<IpInsight, LookupError>` for both online and local sources. The application selects one source and decides whether to retry, use a different source or access the network. The crate does not merge results or perform implicit fallback.
 
-For an online source, create a transport and a `RemoteProvider` around a `RemoteService` variant. They borrow the transport and any key supplied by the application:
+Existing `RemoteService` variants are used with `RemoteProvider`, which borrows the transport and any key supplied by the application.
 
 ~~~rust
 use ip_insight_rs::provider::{Provider, RemoteProvider, RemoteService};
@@ -21,7 +21,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ~~~
 
-This example requires `http` and makes an external request when run. For a network-free version using a synthetic response, see [custom_transport.rs](../examples/custom_transport.rs). Local sources use the same trait; see [local databases](local-databases.md).
+This example requires `http` and makes an external request when run. For a network-free version using a synthetic response, see [custom_transport.rs](../examples/custom_transport.rs). Local sources use the same trait. See [local databases](local-databases.md).
+
+Enable `country-is` for `ip_insight_rs::online::CountryIs::new(&transport)` and `geojs` for `ip_insight_rs::online::GeoJs::new(&transport)`. These types borrow the transport and implement `Provider` directly. This preserves exhaustiveness for existing `RemoteService` matches. Application code using `Provider`, including `&dyn Provider`, can use either type alongside `RemoteProvider` and local sources. The same adapters also expose the direct `ip_insight_rs::country_is::lookup` and `ip_insight_rs::geojs::lookup` functions. Add `http` if you use `UreqTransport`.
 
 ## Credentials
 
@@ -42,7 +44,7 @@ Query credentials may be recorded by the provider, intermediaries and network lo
 
 A result describes a single source and requested IP. Formatting a successful result can expose the queried IP and provider-supplied fields, so applications should treat those values as potentially sensitive when logging. `Option::None` means the source did not supply a usable value; it is not the same as `Some(false)`. A nonempty `issues` list identifies invalid or conflicting optional fields without including raw provider data. Country and city are approximate. See the [response contract](../RESPONSE_CONTRACT.md).
 
-Direct online lookups return `transport::Error`; `RemoteProvider` wraps remote failures in `LookupError::Remote` and maps a provider's `NotFound` to `LookupError::NotFound`. Local adapters also use `LookupError` for file, format, database-type and missing-record failures. Treat rate limits, credentials and transient failures separately according to application policy.
+Direct online lookups return `transport::Error`. Through `Provider`, the online adapters wrap remote failures in `LookupError::Remote` and map a provider's `Error::NotFound` to `LookupError::NotFound`. Local adapters also use `LookupError` for file, format, database-type and missing-record failures. Treat rate limits, credentials and transient failures separately according to application policy.
 
 The built-in transport blocks the calling thread, uses a 10-second global network-operation timeout, disables redirects and limits response bodies to 64 KiB after decompression. The timeout covers the HTTP operation, including reading the body, but does not interrupt arbitrary application code. ip-api.com Free is an explicit exception to HTTPS-only transport: it uses HTTP and holds a process-local rate-limit gate until response headers arrive. A concurrent Free lookup returns `TransportError::RateLimited` immediately instead of waiting for that gate; the same error also reports an active provider cooldown. The application remains responsible for provider quotas and for coordinating other processes.
 

@@ -54,7 +54,7 @@ Source: [IP2Location.io API documentation](https://www.ip2location.io/ip2locatio
 | `latitude`, `longitude` | JSON numbers; coordinates | `location.coordinates.*`; documentation says capital coordinates may be returned when city is unknown. |
 | `time_zone` | string; example `-07:00` | `location.time_zone.utc_offset_seconds` after strict offset parsing; not an IANA name. |
 | `asn`, `as` | strings; ASN and AS name | `network.asn`, `.as_name`; parse ASN. |
-| `is_proxy` | boolean; proxy classification | Candidate `classification.is_proxy`; Free/Starter detect open proxies only, so false does not imply absence of VPN or other proxy types. |
+| `is_proxy` | boolean; provider-defined proxy classification | Maps to `classification.proxy` with provider-specific coverage. The provider documents Free/Starter as a composite of public proxy, web proxy and Tor exit; keyless scope is not confirmed. True does not identify a category, and false does not prove the absence of VPN or Tor. |
 | `isp`, `domain` | strings; Starter example | `network.isp`, `network.domain`; do not equate domain with AS domain. |
 | `time_zone_info.olson`, `.gmt_offset` | IANA identifier and integer seconds; Plus example | `location.time_zone.iana`, `.utc_offset_seconds` if present and validated. Preserve offset's temporal context. |
 | `as_info.as_number`, `.as_name`, `.as_domain` | strings; Security example | `network.asn`, `.as_name`, `.as_domain`; resolve any inconsistency with top-level values explicitly. |
@@ -161,6 +161,21 @@ Some questions below have since been addressed by the current [response contract
 - Define coordinate fallback and temporal semantics for UTC offsets and dataset freshness; never infer a precise location from a country default.
 - Validate plan-specific entitlements, terms and data licence requirements before implementing an adapter. Use sanitized offline fixtures and separately authorized low-volume live tests; geographic access remains untested.
 - Model a single-provider response first. Any later multi-provider merge needs per-field provenance, observation time, conflict handling and explicit user consent to each external request.
+
+## Country.is and GeoJS country APIs
+
+Both adapters use explicit address lookups. The successful result describes one provider and one requested address.
+
+| Provider and field | Common field and treatment |
+| --- | --- |
+| Both `ip` | Require an IPv4 or IPv6 address matching the request. An absent or invalid address returns `InvalidIp`. A different address returns `IpMismatch`. |
+| Country.is `country` | `location.country.code` after ISO 3166-1 alpha-2 validation. Null, absent or empty means `location.country` is absent. There is no country name in the compact response. |
+| GeoJS `country` | `location.country.code` after ISO 3166-1 alpha-2 validation. An empty string represents an unknown code. |
+| GeoJS `name` | `location.country.name` with language `en` if usable. Code and name are mapped independently. `location.country` is absent if both are missing or unusable. |
+| GeoJS `country_3` | The three-letter code is outside the normalized mapping. |
+| Adapter metadata | `source.provider` is `country.is` or `geojs.io`, respectively. `source.retrieved_at` records the retrieval time. `source.data_updated_at` is absent. |
+
+Malformed optional fields produce field issues and can still yield a successful observation. Remaining location, network and classification fields are unknown. Country.is extra fields and its `/info` route are outside the compact lookup. GeoJS's separate Geo endpoint is outside the adapter. That endpoint's documented ASN `64512` and organization `Unknown` represent missing data. [Country.is OpenAPI](https://api.country.is/openapi.json), [GeoJS Country API](https://www.geojs.io/docs/v1/endpoints/country/), [GeoJS Geo API](https://www.geojs.io/docs/v1/endpoints/geo/).
 
 ## Local MMDB adapters
 

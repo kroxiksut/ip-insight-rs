@@ -38,7 +38,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ~~~
 
-Before making requests, review the provider's terms, quotas and attribution requirements. A provider receives the queried IP and the source address of the connection. IP geolocation is approximate.
+IP2Location.io requires visible and prominent attribution when using its keyless API; see the provider's [pricing FAQ](https://www.ip2location.io/pricing) for the required statement. Before making requests, review the provider's terms, quotas and attribution requirements. A provider receives the queried IP and the source address of the connection. IP geolocation is approximate.
+
+Country.is and GeoJS offer country-only lookups through the optional `country-is` and `geojs` features. See the [provider guide](docs/providers.md#country-only-lookups) for the endpoints and available fields.
 
 ## Documentation
 
@@ -47,7 +49,7 @@ Before making requests, review the provider's terms, quotas and attribution requ
 - [Integration guide](docs/integration.md): the common interface, credentials, errors and custom transports.
 - [Local databases](docs/local-databases.md): supplying an existing MMDB snapshot.
 - [Response contract](RESPONSE_CONTRACT.md): normalized fields and their semantics.
-- [Provider catalogue](PROVIDERS.md): candidates and regional-availability observations.
+- [Provider catalogue](PROVIDERS.md): implemented sources, candidates and regional-availability observations.
 - [Field mapping](PROVIDER_FIELD_MAPPING.md): detailed provider-to-contract mappings and research.
 - [Contributing](CONTRIBUTING.md): development, checks and provider contributions.
 

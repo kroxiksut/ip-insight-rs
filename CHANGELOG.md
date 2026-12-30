@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 (Unreleased)
+
+- Add optional `country-is` and `geojs` adapters for explicit country lookups over HTTPS. Both implement `Provider` and offer a direct `lookup` function. Existing `RemoteService` variants remain compatible, and `http` remains a separate opt-in for the built-in transport.
+
 ## 0.1.1
 
 - Return `RateLimited` immediately when another ip-api.com Free request holds the rate-limit gate.

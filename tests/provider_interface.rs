@@ -94,3 +94,30 @@ fn adapters_reject_each_others_database_schema() {
         Err(LookupError::WrongDatabaseType)
     ));
 }
+
+#[test]
+fn existing_remote_service_exhaustive_match_still_compiles() {
+    fn classify(service: RemoteService<'_>) -> &'static str {
+        match service {
+            RemoteService::Ip2Location => "ip2location",
+            RemoteService::IpinfoLite { .. } => "ipinfo",
+            RemoteService::TwoIpUa { .. } => "twoip-ua",
+            #[cfg(feature = "dadata")]
+            RemoteService::DaData { .. } => "dadata",
+            #[cfg(feature = "ipgeolocation-io")]
+            RemoteService::IpGeolocationIo { .. } => "ipgeolocation",
+            #[cfg(feature = "twoip-io")]
+            RemoteService::TwoIpIo { .. } => "twoip-io",
+            #[cfg(feature = "ipwhois-io")]
+            RemoteService::IpWhoisIo => "ipwhois",
+            #[cfg(feature = "ip-api-com")]
+            RemoteService::IpApiComFree => "ip-api-free",
+            #[cfg(feature = "ip-api-com")]
+            RemoteService::IpApiCom { .. } => "ip-api",
+            #[cfg(feature = "ipapi-co")]
+            RemoteService::IpApiCo { .. } => "ipapi",
+        }
+    }
+
+    assert_eq!(classify(RemoteService::Ip2Location), "ip2location");
+}

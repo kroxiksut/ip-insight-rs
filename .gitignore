@@ -16,3 +16,5 @@ Cargo.lock
 !/fuzz/corpus/ip_api_com_response/basic.json
 !/fuzz/corpus/ipgeolocation_io_response/minimal.json
 !/fuzz/corpus/dadata_response/minimal.json
+!/fuzz/corpus/country_is_response/basic.json
+!/fuzz/corpus/geojs_response/basic.json

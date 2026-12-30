@@ -1,7 +1,7 @@
 //! IP2Location.io free/keyless single-IP lookup.
 //!
 //! No request is made until [`lookup`](crate::online::ip2location::lookup) is called. The caller chooses the transport.
-//! The free endpoint's proxy indicator detects open proxies only and is not a VPN test.
+//! The provider-defined proxy indicator has plan-dependent coverage. A true value does not identify the matched category; keyless coverage is unconfirmed.
 
 use std::net::IpAddr;
 use std::time::SystemTime;

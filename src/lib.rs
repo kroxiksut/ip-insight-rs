@@ -32,8 +32,12 @@
 //! This fixture is illustrative; real transports must bound time and response
 //! size and follow the selected provider's terms. Geolocation is approximate.
 
+#[cfg(feature = "country-is")]
+pub use online::country_is;
 #[cfg(feature = "dadata")]
 pub use online::dadata;
+#[cfg(feature = "geojs")]
+pub use online::geojs;
 #[cfg(feature = "ipgeolocation-io")]
 pub use online::ipgeolocation_io;
 
